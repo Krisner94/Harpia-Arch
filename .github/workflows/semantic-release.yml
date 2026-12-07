@@ -1,0 +1,53 @@
+name: Semantic versioning
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: semantic-version-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Calculate next SemVer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Calculate SemVer from Conventional Commits
+        run: python3 .github/scripts/bump-semver.py
+      - name: Create version PR if needed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event.workflow_run.conclusion }}" != "success" ] && [ "${{ github.event_name }}" = "workflow_run" ]; then
+            echo "CI não passou; não calcular versão."
+            exit 1
+          fi
+          if git diff --quiet -- pom.xml; then
+            echo "Nenhuma alteração semântica que gere uma nova versão."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B automation/semantic-version
+          git add pom.xml
+          git commit -m "chore(release): atualizar versão semver [skip ci]"
+          git push --force origin automation/semantic-version
+          if gh pr view automation/semantic-version >/dev/null 2>&1; then
+            gh pr edit automation/semantic-version --title "chore(release): atualizar versão semver" --body "Versão calculada automaticamente a partir dos Conventional Commits desde a última tag. Revise e faça merge para atualizar a versão base."
+          else
+            gh pr create --base main --head automation/semantic-version \
+              --title "chore(release): atualizar versão semver" \
+              --body "Versão calculada automaticamente a partir dos Conventional Commits desde a última tag. Revise e faça merge para atualizar a versão base."
+          fi

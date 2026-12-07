@@ -36,7 +36,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   prepare:
@@ -94,12 +94,13 @@ jobs:
           echo "Versão: $VERSION | tag v$VERSION existe: $TAG_EXISTS | Central: HTTP $CENTRAL_CODE"
 
           if [ "$TAG_EXISTS" = "true" ]; then
-            echo "should_publish=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Nada a fazer: a tag v$VERSION já existe."
+            echo "::error::A tag v$VERSION já existe. As tags de release são imutáveis; escolha outra versão."
+            exit 1
           elif [ "$CENTRAL_CODE" = "200" ]; then
-            echo "should_publish=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Nada a fazer: a versão $VERSION já está publicada no Maven Central."
-          elif [ "$DRY_RUN" = "true" ]; then
+            echo "::error::A versão $VERSION já está no Maven Central e não pode ser republicada. Escolha uma versão nova."
+            exit 1
+          fi
+          if [ "$DRY_RUN" = "true" ]; then
             echo "should_publish=false" >> "$GITHUB_OUTPUT"
             echo "::notice::dry_run ativo: apenas build e testes."
           else

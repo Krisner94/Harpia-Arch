@@ -12,7 +12,7 @@ theme:
   custom_dir: overrides
 
 hooks:
-  - hooks.py
+  - .github/scripts/hooks.py
 
 plugins:
   - search

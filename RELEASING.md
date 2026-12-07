@@ -70,7 +70,7 @@ gh secret set GPG_KEY_ID --body 3885F07BB8ADA7B3
 Ou rode o script que faz tudo de uma vez:
 
 ```bash
-./scripts/setup-release-env.sh
+./.github/scripts/setup-release-env.sh
 ```
 
 ### 4. Environment `production` com aprovação obrigatória
@@ -78,7 +78,7 @@ Ou rode o script que faz tudo de uma vez:
 O job de publicação usa o environment `production`. Para exigir aprovação manual:
 
 ```bash
-./scripts/setup-release-env.sh
+./.github/scripts/setup-release-env.sh
 ```
 
 ou manualmente em **Settings → Environments → New environment → `production`** e marque

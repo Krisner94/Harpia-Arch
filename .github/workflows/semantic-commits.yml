@@ -1,0 +1,48 @@
+name: Semantic commits
+
+on:
+  pull_request:
+    branches: [main, beta]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  validate:
+    name: Validate Conventional Commits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate all PR commits
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            commits=$(git rev-list --no-merges "$PR_BASE..$PR_HEAD")
+          else
+            commits=$(git rev-list --no-merges -n 1 HEAD)
+          fi
+          if [ -z "$commits" ]; then
+            echo "Nenhum commit para validar."
+            exit 0
+          fi
+          pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._/-]+\))?!?: .+'
+          failed=0
+          while IFS= read -r sha; do
+            [ -n "$sha" ] || continue
+            message=$(git show -s --format=%s "$sha")
+            if [[ ! "$message" =~ $pattern ]]; then
+              echo "::error::Commit inválido $sha: $message"
+              failed=1
+            else
+              echo "Válido: $message"
+            fi
+          done <<< "$commits"
+          exit "$failed"

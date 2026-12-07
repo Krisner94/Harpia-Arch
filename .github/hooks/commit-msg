@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Valida localmente Conventional Commits. A regra obrigatória também é checada no CI.
+set -euo pipefail
+MSG_FILE="${1:?commit message file required}"
+FIRST_LINE="$(head -n 1 "$MSG_FILE")"
+PATTERN='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._/-]+\))?!?: .+'
+if [[ ! "$FIRST_LINE" =~ $PATTERN ]]; then
+    cat >&2 <<'EOF'
+Commit inválido. Use Conventional Commits:
+  tipo(escopo opcional): descrição
+Exemplos:
+  feat(core): adicionar suporte a workflows
+  fix!: remover API incompatível (breaking change)
+O sufixo ! indica breaking change e dispara incremento major.
+EOF
+    exit 1
+fi

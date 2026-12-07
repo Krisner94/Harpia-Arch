@@ -43,7 +43,7 @@ jobs:
             echo "configured=true" >> "$GITHUB_OUTPUT"
           else
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Secrets do Central Portal ausentes. Rode scripts/setup-release-env.sh para ativar o canal beta."
+            echo "::warning::Secrets do Central Portal ausentes. Rode .github/scripts/setup-release-env.sh para ativar o canal beta."
           fi
 
   publish-beta:
