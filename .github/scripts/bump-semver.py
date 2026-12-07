@@ -26,7 +26,8 @@ features = any(re.match(r"^feat(?:\([^)]*\))?:", msg) for msg in messages)
 
 root = ET.parse("pom.xml")
 ns = {"m": "http://maven.apache.org/POM/4.0.0"}
-revision = root.findtext("m:properties/m:revision", namespaces=ns)
+revision_node = root.find("m:properties/m:revision", ns)
+revision = revision_node.text.strip() if revision_node is not None else root.findtext("m:version", namespaces=ns)
 if not revision:
     raise SystemExit("<revision> não encontrado no POM raiz")
 base = revision.removesuffix("-SNAPSHOT")
@@ -41,7 +42,12 @@ elif features:
 else:
     patch += 1
 new_version = f"{major}.{minor}.{patch}"
-root.find("m:properties/m:revision", ns).text = new_version + "-SNAPSHOT"
+if revision_node is None:
+    properties = root.find("m:properties", ns)
+    if properties is None:
+        properties = ET.SubElement(root, "{http://maven.apache.org/POM/4.0.0}properties")
+    revision_node = ET.SubElement(properties, "{http://maven.apache.org/POM/4.0.0}revision")
+revision_node.text = new_version + "-SNAPSHOT"
 root.write("pom.xml", encoding="UTF-8", xml_declaration=True)
 print(f"{base} -> {new_version}-SNAPSHOT")
 if messages:

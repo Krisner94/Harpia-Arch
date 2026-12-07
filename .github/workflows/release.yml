@@ -68,7 +68,10 @@ jobs:
             VERSION=$(python3 - <<'PY'
           import xml.etree.ElementTree as ET
           ns = "{http://maven.apache.org/POM/4.0.0}"
-          print(ET.parse("pom.xml").getroot().find(ns + "version").text.strip())
+          root = ET.parse("pom.xml").getroot()
+          revision = root.find(ns + "properties/" + ns + "revision")
+          version = revision.text.strip() if revision is not None else root.find(ns + "version").text.strip()
+          print(version.removesuffix("-SNAPSHOT"))
           PY
           )
           fi
@@ -127,10 +130,10 @@ jobs:
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          ./mvnw -B -ntp versions:set \
+          ./mvnw -B -ntp versions:set-property \
+            -Dproperty=revision \
             -DnewVersion="$VERSION" \
-            -DgenerateBackupPoms=false \
-            -DprocessAllModules=true
+            -DgenerateBackupPoms=false
 
       - name: Verify release profile
         run: ./mvnw -B -ntp -Prelease verify -Dgpg.skip=true -DskipITs
@@ -185,10 +188,10 @@ jobs:
 
       - name: Set release version
         run: |
-          ./mvnw -B -ntp versions:set \
+          ./mvnw -B -ntp versions:set-property \
+            -Dproperty=revision \
             -DnewVersion="$VERSION" \
-            -DgenerateBackupPoms=false \
-            -DprocessAllModules=true
+            -DgenerateBackupPoms=false
 
       - name: Deploy and publish to Maven Central
         env:

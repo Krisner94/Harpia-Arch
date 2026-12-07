@@ -79,8 +79,15 @@ jobs:
       - name: Resolve beta version
         id: version
         run: |
-          BASE=$(./mvnw -B -q -DforceStdout help:evaluate -Dexpression=project.version | tail -n 1)
-          BASE=${BASE%-SNAPSHOT}
+          BASE=$(python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          ns = "{http://maven.apache.org/POM/4.0.0}"
+          root = ET.parse("pom.xml").getroot()
+          revision = root.find(ns + "properties/" + ns + "revision")
+          version = revision.text.strip() if revision is not None else root.find(ns + "version").text.strip()
+          print(version.removesuffix("-SNAPSHOT"))
+          PY
+          )
           BASE=${BASE%-beta}
           BETA="${BASE}-beta-SNAPSHOT"
           echo "base=$BASE" >> "$GITHUB_OUTPUT"
@@ -89,10 +96,10 @@ jobs:
 
       - name: Set beta version
         run: |
-          ./mvnw -B -ntp versions:set \
+          ./mvnw -B -ntp versions:set-property \
+            -Dproperty=revision \
             -DnewVersion="${{ steps.version.outputs.beta }}" \
-            -DgenerateBackupPoms=false \
-            -DprocessAllModules=true
+            -DgenerateBackupPoms=false
 
       - name: Deploy to Central snapshots
         run: |

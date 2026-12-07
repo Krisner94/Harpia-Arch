@@ -23,11 +23,12 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          token: ${{ secrets.SEMANTIC_RELEASE_TOKEN || github.token }}
       - name: Calculate SemVer from Conventional Commits
         run: python3 .github/scripts/bump-semver.py
       - name: Create version PR if needed
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.SEMANTIC_RELEASE_TOKEN || github.token }}
         run: |
           set -euo pipefail
           if [ "${{ github.event.workflow_run.conclusion }}" != "success" ] && [ "${{ github.event_name }}" = "workflow_run" ]; then
