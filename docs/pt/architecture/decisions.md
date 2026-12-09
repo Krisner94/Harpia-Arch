@@ -107,3 +107,54 @@ classe `Workflow` com o mesmo nome simples no mesmo escopo.
 
 - o Maven Central recebe apenas os artefatos de consumo;
 - os testes e benchmarks continuam no repositório.
+
+## ADR-010 — Anotações framework-agnostic (desacoplamento do CDI/Quarkus)
+
+**Contexto:** as anotações de estereótipo (`@WorkflowDefinition`, `@Activity`, `@Component`,
+`@Controller`, `@Service`, `@Repository`) dependiam de `@Stereotype` e `@ApplicationScoped`
+do Jakarta CDI, o que acoplava o núcleo `harpia-core` ao Quarkus.
+
+**Decisão:** remover toda a dependência de Jakarta CDI das anotações do `harpia-core`.
+As anotações passam a ser puras (`@Documented`, `@Retention`, `@Target`), sem qualquer
+dependência de contêiner. O `Workflow` também deixa de usar `@PostConstruct`; a
+inicialização da composição ocorre de forma preguiçosa na primeira chamada de
+`execute()`.
+
+**Consequências:**
+
+- `harpia-core` não depende de Quarkus, CDI ou qualquer contêiner;
+- as mesmas anotações funcionam em Quarkus, Spring ou qualquer outro framework;
+- o núcleo é totalmente testável sem inicializar um contêiner CDI;
+- workflows instanciados manualmente funcionam imediatamente.
+
+## ADR-011 — Tipos próprios de configuração (desacoplamento do MicroProfile Config)
+
+**Contexto:** o vault de segredos dependia de `ConfigSource`, `ConfigSourceContext`,
+`ConfigValue` e `ConfigSourceProvider` da MicroProfile Config API (e da implementação
+SmallRye Config do Quarkus), acoplando o núcleo a uma especificação externa.
+
+**Decisão:** criar tipos próprios do Harpia em `io.github.krisner94.harpia.config`:
+`HarpiaConfigSource`, `HarpiaConfigSourceContext`, `HairpiaConfigValue` e
+`HarpiaConfigSourceProvider`. O `VaultConfigSourceFactory`, `VaultConfigSource`,
+`SecretResolver` e `OciSecretResolver` usam esses tipos próprios.
+
+**Consequências:**
+
+- o núcleo não depende de MicroProfile Config nem de SmallRye;
+- o vault pode ser adaptado para Quarkus, Spring ou qualquer outro framework via
+  adaptadores em módulos de integração separados;
+- a superfície de dependências do `harpia-core` é reduzida ao mínimo.
+
+## ADR-012 — Documentação no repositório, excluída do build
+
+**Contexto:** a documentação estava em um repositório separado (`Harpia-Arch-Docs`),
+dificultando a manutenção sincronizada com o código.
+
+**Decisão:** a documentação fica no repositório `Harpia-Arch` em `docs/`. No build do
+JAR, o diretório `docs/` é excluído do artefato publicado no Maven Central.
+
+**Consequências:**
+
+- documentação e código evoluem juntos no mesmo repositório;
+- o JAR publicado contém apenas classes e recursos de runtime;
+- a documentação é consumida via GitHub Pages/MkDocs, não via Maven Central.

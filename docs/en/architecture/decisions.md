@@ -108,3 +108,54 @@ validation.
 
 - Maven Central receives only consumer artifacts;
 - tests and benchmarks stay in the repository.
+
+## ADR-010 — Framework-agnostic annotations (CDI/Quarkus decoupling)
+
+**Context:** stereotype annotations (`@WorkflowDefinition`, `@Activity`, `@Component`,
+`@Controller`, `@Service`, `@Repository`) depended on `@Stereotype` and `@ApplicationScoped`
+from Jakarta CDI, coupling `harpia-core` to Quarkus.
+
+**Decision:** remove all Jakarta CDI dependencies from `harpia-core` annotations.
+Annotations are now plain (`@Documented`, `@Retention`, `@Target`), with no container
+dependency. The `Workflow` also drops `@PostConstruct`; composition initialization happens
+lazily on first `execute()` call.
+
+**Consequences:**
+
+- `harpia-core` has no dependency on Quarkus, CDI, or any container;
+- the same annotations work with Quarkus, Spring, or any other framework;
+- the core is fully testable without initializing a CDI container;
+- manually instantiated workflows work immediately.
+
+## ADR-011 — Own configuration types (MicroProfile Config decoupling)
+
+**Context:** the secrets vault depended on `ConfigSource`, `ConfigSourceContext`,
+`ConfigValue`, and `ConfigSourceProvider` from the MicroProfile Config API (and the
+SmallRye Config implementation from Quarkus), coupling the core to an external spec.
+
+**Decision:** create Harpia-owned types in `io.github.krisner94.harpia.config`:
+`HarpiaConfigSource`, `HarpiaConfigSourceContext`, `HairpiaConfigValue`, and
+`HarpiaConfigSourceProvider`. `VaultConfigSourceFactory`, `VaultConfigSource`,
+`SecretResolver`, and `OciSecretResolver` use these own types.
+
+**Consequences:**
+
+- the core has no dependency on MicroProfile Config or SmallRye;
+- the vault can be adapted to Quarkus, Spring, or any other framework via
+  adapters in separate integration modules;
+- the `harpia-core` dependency surface is minimized.
+
+## ADR-012 — Documentation in the repository, excluded from the build
+
+**Context:** documentation was in a separate repository (`Harpia-Arch-Docs`),
+making it hard to keep in sync with the code.
+
+**Decision:** documentation lives in the `Harpia-Arch` repository under `docs/`.
+The JAR build excludes the `docs/` directory from the artifact published to Maven
+Central.
+
+**Consequences:**
+
+- documentation and code evolve together in the same repository;
+- the published JAR contains only classes and runtime resources;
+- documentation is consumed via GitHub Pages/MkDocs, not via Maven Central.
