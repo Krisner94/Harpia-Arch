@@ -1,7 +1,5 @@
 package io.github.krisner94.harpia.annotation;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.inject.Stereotype;
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -15,10 +13,9 @@ import java.lang.annotation.Target;
  * from the OpenAPI contract and never declares {@code @Path}, HTTP verbs or query
  * parameters. The generated interface is the only source of routing.</p>
  *
- * <p>It is an {@link ApplicationScoped} CDI stereotype.</p>
+ * <p>This is a framework-agnostic architectural marker: it carries no CDI or
+ * container lifecycle semantics.</p>
  */
-@Stereotype
-@ApplicationScoped
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
