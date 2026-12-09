@@ -1,6 +1,6 @@
 package io.github.krisner94.harpia.vault;
 
-import io.smallrye.config.ConfigSourceContext;
+import io.github.krisner94.harpia.config.HarpiaConfigSourceContext;
 
 /**
  * Contrato de um provedor de segredos (OCI Vault, OpenBao/HashiCorp Vault, AWS Secrets Manager, ...).
@@ -16,7 +16,7 @@ public interface SecretResolver {
     String provider();
 
     /** Lê a configuração específica do provedor a partir do contexto de config (ex.: bootstrap.yaml). */
-    void configure(ConfigSourceContext context);
+    void configure(HarpiaConfigSourceContext context);
 
     /** Busca o valor do secret pelo nome (ou {@code null} se não existir/falhar). */
     String resolve(String secretName);

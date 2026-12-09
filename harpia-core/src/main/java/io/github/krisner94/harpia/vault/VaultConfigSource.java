@@ -1,6 +1,6 @@
 package io.github.krisner94.harpia.vault;
 
-import org.eclipse.microprofile.config.spi.ConfigSource;
+import io.github.krisner94.harpia.config.HarpiaConfigSource;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -8,17 +8,17 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * {@link ConfigSource} genérico que resolve chaves no formato {@code <AMBIENTE>_DB_<CAMPO>}
+ * {@link HarpiaConfigSource} gen\u00e9rico que resolve chaves no formato {@code <AMBIENTE>_DB_<CAMPO>}
  * (ex.: {@code HML_DB_URL}) delegando a busca do valor a um {@link SecretResolver}.
  *
  * <p>O nome do secret é derivado da chave: {@code <prefixo>-<ambiente>-db-<campo>}. Assim os
  * arquivos {@code application*.yaml} podem usar {@code ${HML_DB_URL}} sem expor credenciais —
  * o valor vem do provedor configurado (OCI, OpenBao, AWS, ...).</p>
  */
-public class VaultConfigSource implements ConfigSource {
+public class VaultConfigSource implements HarpiaConfigSource {
 
     private static final String NAME = "harpia-vault";
-    private static final int ORDINAL = 110; // abaixo de sysprops(400), env(300) e application.yaml(~250)
+    private static final int ORDINAL = 110;
 
     private static final Pattern KEY_PATTERN = Pattern.compile("^([A-Z0-9]+)_DB_([A-Z0-9]+)$");
 

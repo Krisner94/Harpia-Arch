@@ -9,8 +9,7 @@ import com.oracle.bmc.secrets.responses.GetSecretBundleResponse;
 import com.oracle.bmc.vault.VaultsClient;
 import com.oracle.bmc.vault.requests.ListSecretsRequest;
 import com.oracle.bmc.vault.responses.ListSecretsResponse;
-import io.smallrye.config.ConfigSourceContext;
-import io.smallrye.config.ConfigValue;
+import io.github.krisner94.harpia.config.HarpiaConfigSourceContext;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -41,7 +40,7 @@ public class OciSecretResolver implements SecretResolver {
     }
 
     @Override
-    public void configure(ConfigSourceContext context) {
+    public void configure(HarpiaConfigSourceContext context) {
         this.compartment = value(context, "harpia.vault.oci.compartment-ocid");
         String p = value(context, "harpia.vault.oci.profile");
         if (p != null && !p.isBlank()) {
@@ -111,8 +110,8 @@ public class OciSecretResolver implements SecretResolver {
         }
     }
 
-    private static String value(ConfigSourceContext context, String name) {
-        ConfigValue configValue = context.getValue(name);
-        return configValue == null ? null : configValue.getValue();
+    private static String value(HarpiaConfigSourceContext context, String name) {
+        String value = context.getValue(name);
+        return value;
     }
 }
