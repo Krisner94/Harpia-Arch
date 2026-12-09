@@ -48,7 +48,6 @@ jobs:
           if gh pr view automation/semantic-version >/dev/null 2>&1; then
             gh pr edit automation/semantic-version --title "chore(release): atualizar versão semver" --body "Versão calculada automaticamente a partir dos Conventional Commits desde a última tag. Revise e faça merge para atualizar a versão base."
           else
-            gh pr create --base main --head automation/semantic-version \
-              --title "chore(release): atualizar versão semver" \
-              --body "Versão calculada automaticamente a partir dos Conventional Commits desde a última tag. Revise e faça merge para atualizar a versão base."
+            echo "::notice::Branch automation/semantic-version atualizada com a nova versão. Crie um Pull Request manualmente para main se não houver permissão automática de criação de PRs."
+            echo "Versão calculada e commitado em automation/semantic-version. PR deve ser criado manualmente."
           fi
