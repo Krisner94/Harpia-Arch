@@ -12,22 +12,13 @@
     <artifactId>harpia-core</artifactId>
     <packaging>jar</packaging>
     <name>Harpia Core</name>
-    <description>Workflow engine, architectural annotations and CDI stereotypes of Harpia Arch.</description>
+    <description>Workflow engine and architectural annotations of Harpia Arch.</description>
 
     <properties>
         <quarkus.build.skip>true</quarkus.build.skip>
     </properties>
 
     <dependencies>
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-arc</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>jakarta.annotation</groupId>
-            <artifactId>jakarta.annotation-api</artifactId>
-            <scope>provided</scope>
-        </dependency>
         <!-- Erros tipados (RFC 9457): os mappers JAX-RS exigem apenas a API, em provided. -->
         <dependency>
             <groupId>jakarta.ws.rs</groupId>
@@ -75,24 +66,6 @@
 
     <build>
         <plugins>
-            <plugin>
-                <groupId>io.quarkus</groupId>
-                <artifactId>quarkus-extension-maven-plugin</artifactId>
-                <version>${quarkus.version}</version>
-                <executions>
-                    <execution>
-                        <id>generate-extension-descriptor</id>
-                        <phase>process-resources</phase>
-                        <goals>
-                            <goal>extension-descriptor</goal>
-                        </goals>
-                        <configuration>
-                            <deployment>${project.groupId}:${project.artifactId}-deployment:${project.version}
-                            </deployment>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
             <plugin>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
