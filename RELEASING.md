@@ -9,23 +9,36 @@ O projeto tem duas branches de publicação, ambas automatizadas por GitHub Acti
 
 Todo push na `beta` publica um snapshot. Todo push na `main` publica uma versão
 definitiva — **se a versão do `pom.xml` ainda não existir no Central**. Se já existir
-(ou a tag `vX.Y.Z` já existir), o workflow encerra como *nada a fazer* e fica verde.
+(ou a tag `vX.Y.Z` já existir), o workflow **falha** (não encerra verde).
 
-## Artefatos publicados
+---
+
+## 📋 Estado das versões
+
+O Maven Central é **imutável**: versões publicadas não podem ser removidas nem republicadas.
+As versões `1.0.0`, `1.1.0` e `1.2.0` já publicadas permanecem disponíveis, mas as próximas
+releases devem usar **números de versão novos**.
+
+A versão atual de desenvolvimento é `0.1.0-SNAPSHOT`, definida na propriedade `<revision>`
+do POM raiz.
+
+---
+
+## 📦 Artefatos publicados
 
 | Artefato | Tipo |
 |---|---|
 | `io.github.krisner94:harpia-arch` | POM pai |
 | `io.github.krisner94:harpia-quarkus` | POM pai de aplicações |
-| `io.github.krisner94:harpia-core` | Extensão Quarkus (runtime) |
-| `io.github.krisner94:harpia-core-deployment` | Extensão Quarkus (deployment) |
+| `io.github.krisner94:harpia-core` | Núcleo: workflow engine, annotations, vault |
+| `io.github.krisner94:harpia-core-deployment` | Validação de arquitetura em build time |
 
 `harpia-integration-tests` e `harpia-benchmarks` nunca são publicados
 (`maven.deploy.skip=true`).
 
 ---
 
-## Configuração inicial (uma vez)
+## ⚙️ Configuração inicial (uma vez)
 
 ### 1. Namespace no Central Portal
 
@@ -88,7 +101,7 @@ Sem revisores configurados, o job roda direto após o disparo.
 
 ---
 
-## Como lançar uma versão
+## 🚀 Como lançar uma versão
 
 ```
 1. trabalhe e faça push na beta          -> 1.1.0-beta-SNAPSHOT (snapshots)
@@ -121,8 +134,7 @@ falha). Os campos `version` (vazio = versão do `pom.xml`) e `dry_run` continuam
 ### Antes de publicar
 
 - a `main` precisa estar verde no CI;
-- a versão não pode existir no Central nem ter tag `vX.Y.Z` (se existir, o workflow apenas
-  registra *nada a fazer* e encerra verde);
+- a versão não pode existir no Central nem ter tag `vX.Y.Z` (se existir, o workflow **falha**);
 - para versões `X.Y.Z` o Maven Central é imutável: erros de metadata não podem ser
   corrigidos na mesma versão, só em uma nova;
 - depois de publicar, faça merge da `main` de volta na `beta` para as branches não divergirem.
@@ -166,7 +178,7 @@ Para publicar sem auto-publish (revisar o bundle no portal antes):
 
 ---
 
-## Como consumir o beta
+## 📥 Como consumir o beta
 
 Quem quiser testar o snapshot mais recente da branch `beta` adiciona o repositório de snapshots
 e usa a versão `X.Y.Z-beta-SNAPSHOT`:
@@ -196,12 +208,19 @@ usado em produção.
 
 ---
 
-## Fluxo de versões
+## 🔢 Fluxo de versões
 
-A versão de desenvolvimento vive no `pom.xml` raiz: os módulos herdam via `<parent>` e a
-dependência interna em `<dependencyManagement>` usa a versão literal (não `${project.version}`,
-porque um parent publicado é interpolado no contexto do app consumidor). `mvn versions:set`
-atualiza os três pontos de uma vez.
+A versão de desenvolvimento vive no `pom.xml` raiz na propriedade `<revision>`. Os módulos
+herdam via `<parent>` e a dependência interna em `<dependencyManagement>` usa `${revision}`.
+
+O workflow **Semantic versioning** calcula automaticamente a próxima versão a partir dos
+Conventional Commits desde a última tag e cria um PR para atualizar o `pom.xml`:
+
+| Tipo de commit | Incremento |
+|---|---|
+| `feat:` | **minor** |
+| `fix:`, `docs:`, `refactor:`, etc. | **patch** |
+| `feat!:`, `fix!:`, `BREAKING CHANGE:` | **major** |
 
 ```
 beta:  1.1.0  --push-->  1.1.0-beta-SNAPSHOT   (sobrescrito a cada push)
@@ -214,10 +233,35 @@ main:  1.1.0  --push-->  1.1.0                  (Maven Central, imutável)
 ```
 
 Depois de publicar, a `main` fica na versão já lançada. O próximo ciclo começa na `beta`
-subindo a versão (ex.: `1.2.0` ou `1.1.1`). Não há bump automático: a versão é sempre uma
-decisão explícita no `pom.xml`.
+subindo a versão (ex.: `1.2.0` ou `1.1.1`).
 
-## Problemas comuns
+---
+
+## ✅ Commits semânticos obrigatórios
+
+As branches `main` e `beta` são protegidas e exigem:
+
+- Pull Request com pelo menos **1 aprovação**
+- Status check `Build and test` passando
+- Status check `Validate Conventional Commits` passando
+- Nenhum force push ou exclusão de branch
+
+Formato das mensagens de commit:
+
+```
+tipo(escopo opcional): descrição
+
+Exemplos:
+  feat(core): adicionar suporte a workflows
+  fix!: remover API incompatível (breaking change)
+  docs(readme): atualizar instalação para 0.1.0-SNAPSHOT
+```
+
+O sufixo `!` indica breaking change e dispara incremento **major** no SemVer.
+
+---
+
+## 🐛 Problemas comuns
 
 | Sintoma | Causa provável |
 |---|---|
@@ -226,3 +270,5 @@ decisão explícita no `pom.xml`.
 | `Component already published` | a versão já existe no Central; publique outra |
 | `Deployment failed: missing sources/javadoc` | o perfil `-Prelease` não foi usado |
 | Job de publish esperando para sempre | environment `production` sem revisor aprovado |
+| Semantic versioning falha ao criar PR | token sem permissão `createPullRequest`; crie o PR manualmente |
+| `Versão inválida: '${revision}'` | workflow desatualizado; não lê a propriedade `<revision>` do POM |

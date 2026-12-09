@@ -3,41 +3,42 @@
 ## Build
 
 ```bash
-mvn clean install
+./mvnw clean install
 ```
 
 O reactor contém:
 
-- `harpia-core`;
-- `harpia-core-deployment`;
-- `harpia-quarkus`;
-- `harpia-integration-tests`;
-- `harpia-benchmarks`.
+- `harpia-core`
+- `harpia-core-deployment`
+- `harpia-quarkus`
+- `harpia-cli`
+- `harpia-integration-tests`
+- `harpia-benchmarks`
 
 ## Testes
 
 ```bash
-mvn -pl harpia-core test
-mvn -pl harpia-core-deployment test
-mvn -pl harpia-integration-tests test
+./mvnw -pl harpia-core test
+./mvnw -pl harpia-core-deployment test
+./mvnw -pl harpia-integration-tests test
 ```
 
 Integration test HTTP:
 
 ```bash
-mvn -pl harpia-integration-tests verify -Dit
+./mvnw -pl harpia-integration-tests verify -Dit
 ```
 
 Native:
 
 ```bash
-mvn -pl harpia-integration-tests verify -Dnative
+./mvnw -pl harpia-integration-tests verify -Dnative
 ```
 
 ## Benchmarks
 
 ```bash
-mvn -pl harpia-benchmarks -am package
+./mvnw -pl harpia-benchmarks -am package
 java -jar harpia-benchmarks/target/harpia-benchmarks.jar
 ```
 
@@ -66,18 +67,65 @@ mkdocs build --strict
 
 ## Commits
 
-Use Conventional Commits:
+Obrigatório usar **Conventional Commits** em todas as branches:
 
 ```text
-feat(core): ...
-fix(deployment): ...
-docs: ...
-test(integration): ...
-build: ...
-perf(benchmarks): ...
+tipo(escopo opcional): descrição
+
+Exemplos:
+  feat(core): adicionar suporte a workflows
+  fix(deployment): corrigir validação de build
+  docs(readme): atualizar instalação para 0.1.0-SNAPSHOT
+  build(ci): ajustar workflow de release
+  test(integration): adicionar teste de workflow
+  perf(benchmarks): reduzir alocação no benchmark
 ```
+
+O sufixo `!` indica breaking change e dispara incremento **major** no SemVer:
+
+```text
+feat!: remover API incompatível
+```
+
+### Hook local de commit-msg
+
+O repositório inclui um hook versionado que valida a mensagem do commit localmente.
+Para ativar em seu clone:
+
+```bash
+./.github/scripts/setup-commit-hooks.sh
+```
+
+Isso configura `core.hooksPath` para apontar para `.github/hooks/`, que contém o
+`commit-msg` com a validação de Conventional Commits.
+
+As branches protegidas (`main` e `beta`) também exigem o status check
+**Validate Conventional Commits** no CI antes de permitir o merge.
+
+## Versionamento (SemVer automático)
+
+A versão vive na propriedade `<revision>` do POM raiz. O workflow
+**Semantic versioning** calcula automaticamente a próxima versão a partir dos commits:
+
+| Tipo de commit | Incremento |
+|---|---|
+| `feat:` | **minor** |
+| `fix:`, `docs:`, `refactor:`, etc. | **patch** |
+| `feat!:`, `fix!:`, `BREAKING CHANGE:` | **major** |
+
+O workflow cria um PR para atualizar o `pom.xml`. Revise e faça o merge para aplicar
+a nova versão base.
+
+## Proteções de branch
+
+As branches `main` e `beta` são protegidas e exigem:
+
+- Pull Request com pelo menos **1 aprovação**
+- Status check `Build and test` passando
+- Status check `Validate Conventional Commits` passando
+- Nenhum force push ou exclusão de branch
 
 ## Release
 
-Consulte [Maven Central](guides/maven-central.md) e o
-[`RELEASING.md`](https://github.com/Krisner94/Harpia-Arch/blob/main/RELEASING.md).
+Consulte [`RELEASING.md`](RELEASING.md) para o fluxo completo de publicação no Maven
+Central e no repositório de snapshots.
