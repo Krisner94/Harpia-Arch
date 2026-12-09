@@ -1,13 +1,12 @@
 package io.github.krisner94.harpia.core;
 
-import jakarta.annotation.PostConstruct;
-
 /**
  * Composition of executable units that is also a {@link FlowItem}, so a
  * workflow can be used as a step of another workflow.
  *
- * <p>The composition is declared once in {@link #configure()}, during
- * {@code @PostConstruct}, and reused by every execution.</p>
+ * <p>The composition is declared once in {@link #configure()}, lazily on the
+ * first {@link #execute(Object)} call, and reused by every subsequent
+ * execution. No CDI or container lifecycle annotation is required.</p>
  *
  * @param <I> workflow input
  * @param <O> workflow output
@@ -25,11 +24,10 @@ public abstract class Workflow<I, O> implements FlowItem<I, O> {
     protected abstract void configure();
 
     /**
-     * Builds the composition once, after CDI injection.
+     * Builds the composition once, lazily on first use.
      *
      * @throws FlowConfigurationException when {@link #configure()} does not assign a flow
      */
-    @PostConstruct
     final void initialize() {
         if (flowBuilder != null) {
             return;
