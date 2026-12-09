@@ -96,14 +96,14 @@ jobs:
 
       - name: Set beta version
         run: |
-          ./mvnw -B -ntp versions:set-property \
+          mvn -B -ntp versions:set-property \
             -Dproperty=revision \
             -DnewVersion="${{ steps.version.outputs.beta }}" \
             -DgenerateBackupPoms=false
 
       - name: Deploy to Central snapshots
         run: |
-          ./mvnw -B -ntp -Prelease deploy \
+          mvn -B -ntp -Prelease deploy \
             -Dgpg.skip=true \
             -Dmaven.javadoc.skip=true \
             -DskipITs

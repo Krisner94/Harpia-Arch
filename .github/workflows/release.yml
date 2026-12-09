@@ -130,13 +130,13 @@ jobs:
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          ./mvnw -B -ntp versions:set-property \
+          mvn -B -ntp versions:set-property \
             -Dproperty=revision \
             -DnewVersion="$VERSION" \
             -DgenerateBackupPoms=false
 
       - name: Verify release profile
-        run: ./mvnw -B -ntp -Prelease verify -Dgpg.skip=true -DskipITs
+        run: mvn -B -ntp -Prelease verify -Dgpg.skip=true -DskipITs
 
   publish:
     name: Publish ${{ needs.prepare.outputs.version }} to Maven Central
@@ -188,7 +188,7 @@ jobs:
 
       - name: Set release version
         run: |
-          ./mvnw -B -ntp versions:set-property \
+          mvn -B -ntp versions:set-property \
             -Dproperty=revision \
             -DnewVersion="$VERSION" \
             -DgenerateBackupPoms=false
@@ -201,7 +201,7 @@ jobs:
           if [ -n "$GPG_KEY_ID" ]; then
             KEY_ARG="-Dgpg.keyname=$GPG_KEY_ID"
           fi
-          ./mvnw -B -ntp -Prelease deploy -DskipITs $KEY_ARG
+          mvn -B -ntp -Prelease deploy -DskipITs $KEY_ARG
 
       - name: Create tag and GitHub Release
         env:
